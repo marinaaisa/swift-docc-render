@@ -15,6 +15,7 @@ let areEquivalentLocations;
 let buildUrl;
 let resolveAbsoluteUrl;
 let isAbsoluteUrl;
+let decodeRoutePath;
 
 const normalizePathMock = jest.fn().mockImplementation(n => n);
 
@@ -32,6 +33,7 @@ function importDeps() {
     buildUrl,
     resolveAbsoluteUrl,
     isAbsoluteUrl,
+    decodeRoutePath,
   // eslint-disable-next-line global-require
   } = require('@/utils/url-helper'));
 }
@@ -203,5 +205,19 @@ describe('isAbsoluteUrl', () => {
   it('returns false for empty or invalid URLs', () => {
     expect(isAbsoluteUrl('')).toBe(false);
     expect(isAbsoluteUrl('not-a-valid-url')).toBe(false);
+  });
+});
+
+describe('decodeRoutePath', () => {
+  beforeEach(() => {
+    importDeps();
+  });
+
+  it('decodes the characters that vue-router encodes in catch-all params', () => {
+    expect(decodeRoutePath('documentation/foo%3F%23')).toBe('documentation/foo?#');
+  });
+
+  it('leaves a path with a malformed escape sequence as it is', () => {
+    expect(decodeRoutePath('documentation/%E0%A4%A')).toBe('documentation/%E0%A4%A');
   });
 });

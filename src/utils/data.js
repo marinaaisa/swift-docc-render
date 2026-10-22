@@ -10,11 +10,12 @@
 
 import { normalizePath } from 'docc-render/utils/assets';
 import {
-  queryStringForParams, areEquivalentLocations, getAbsoluteUrl,
+  queryStringForParams, areEquivalentLocations, getAbsoluteUrl, decodeRoutePath,
 } from 'docc-render/utils/url-helper';
 import emitWarningForSchemaVersionMismatch from 'docc-render/utils/schema-version-check';
 import { defaultLocale } from 'theme/lang/index';
 import { localeIsValid } from 'docc-render/utils/i18n-utils';
+import { notFoundRouteName } from 'docc-render/constants/router';
 import RedirectError from 'docc-render/errors/RedirectError';
 import FetchError from 'docc-render/errors/FetchError';
 
@@ -100,6 +101,20 @@ export async function fetchDataForRouteEnter(to, from, next) {
       // Destructure the locale out of the route params, leaving the rest.
       const { locale, ...paramsWithoutLocale } = to.params ?? {};
       if (locale && locale !== defaultLocale && localeIsValid(locale)) {
+        const pathWithoutLocale = to.path.replace(/^\/[^/]+/, '');
+        try {
+          await fetchData(createDataPath(pathWithoutLocale), to.query);
+        } catch (checkError) {
+          if (checkError?.status === 404) {
+            // The page doesn't exist in the default locale either, so show the
+            // 404 page in the requested locale.
+            next({
+              name: `${notFoundRouteName}-locale`,
+              params: { locale, pathMatch: decodeRoutePath(pathWithoutLocale.slice(1)) },
+            });
+            return null;
+          }
+        }
         // Call `next` with the same route but without the locale param,
         // redirecting to the non-localized version of the route.
         next({ ...to, params: paramsWithoutLocale });
@@ -107,7 +122,7 @@ export async function fetchDataForRouteEnter(to, from, next) {
       }
       // route to 404 page if missing data, but not in IDE build
       next({
-        name: 'not-found',
+        name: notFoundRouteName,
         params: [to.path],
       });
     } else {

@@ -132,3 +132,17 @@ export function isAbsoluteUrl(url) {
     return false;
   }
 }
+
+/**
+ * Decodes a route path, so it can be passed as a param that vue-router
+ * encodes again. A path with a malformed escape sequence is left as it is.
+ * @param {string} path
+ * @return {string}
+ */
+export function decodeRoutePath(path) {
+  try {
+    return decodeURIComponent(path);
+  } catch (e) {
+    return path;
+  }
+}
