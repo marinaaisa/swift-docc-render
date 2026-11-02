@@ -105,13 +105,13 @@ export async function fetchDataForRouteEnter(to, from, next) {
         try {
           await fetchData(createDataPath(pathWithoutLocale), to.query);
         } catch (checkError) {
-          if (checkError?.status === 404) {
-            // The page doesn't exist in the default locale either, so show the
-            // 404 page in the requested locale.
-            next({
+          // A redirect is followed by the non-localized route's own guard.
+          if (!(checkError instanceof RedirectError)) {
+            // Show the error page in the requested locale.
+            next(checkError?.status === 404 ? {
               name: `${notFoundRouteName}-locale`,
               params: { locale, pathMatch: decodeRoutePath(pathWithoutLocale.slice(1)) },
-            });
+            } : new FetchError(to));
             return null;
           }
         }
