@@ -96,10 +96,10 @@ describe('SwiftDocCRenderRouter', () => {
     const routerInstance = SwiftDocCRenderRouter();
     const onError = routerInstance.onError.mock.calls[0][0];
 
-    onError(new FetchError({ path: '/fake/documentation/foo', params: { locale: 'fake' } }));
+    onError(new FetchError({ path: '/fake/documentation/foo%20bar', params: { locale: 'fake' } }));
     expect(routerInstance.replace).toHaveBeenCalledWith({
       name: 'server-error',
-      params: ['/fake/documentation/foo'],
+      params: ['/fake/documentation/foo bar'],
     });
   });
 

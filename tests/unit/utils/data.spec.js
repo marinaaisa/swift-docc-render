@@ -305,13 +305,13 @@ describe('fetchDataForRouteEnter', () => {
 
     const fakeLocaleTo = {
       name: 'technology-tutorials-locale',
-      path: '/fakelocale/tutorials/augmented-reality/tutorials',
+      path: '/fakelocale/tutorials/augmented-reality/foo%20bar',
       params: { locale: 'fakelocale' },
     };
     await fetchDataForRouteEnter(fakeLocaleTo, from, next);
     expect(next).toHaveBeenCalledWith({
       name: 'not-found',
-      params: [fakeLocaleTo.path],
+      params: ['/fakelocale/tutorials/augmented-reality/foo bar'],
     });
 
     window.fetch.mockRestore();

@@ -57,7 +57,7 @@ export default function createRouterInstance(routerConfig = {}) {
         params: { locale, pathMatch: decodeRoutePath(pathWithoutLocale.slice(1)) },
       } : {
         name: serverErrorRouteName,
-        params: [route.path],
+        params: [decodeRoutePath(route.path)],
       });
     });
   }

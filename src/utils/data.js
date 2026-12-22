@@ -123,7 +123,7 @@ export async function fetchDataForRouteEnter(to, from, next) {
       // route to 404 page if missing data, but not in IDE build
       next({
         name: notFoundRouteName,
-        params: [to.path],
+        params: [decodeRoutePath(to.path)],
       });
     } else {
       next(new FetchError(to));
