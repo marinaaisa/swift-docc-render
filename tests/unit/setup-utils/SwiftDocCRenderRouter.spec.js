@@ -103,6 +103,17 @@ describe('SwiftDocCRenderRouter', () => {
     });
   });
 
+  it('drops a locale that is not the first path segment in the "server-error" route', () => {
+    const routerInstance = SwiftDocCRenderRouter();
+    const onError = routerInstance.onError.mock.calls[0][0];
+
+    onError(new FetchError({ path: '/foo/ja-JP/documentation/bar', params: { locale: 'ja-JP' } }));
+    expect(routerInstance.replace).toHaveBeenCalledWith({
+      name: 'server-error',
+      params: ['/foo/ja-JP/documentation/bar'],
+    });
+  });
+
   it('does not have an error handler for IDE targets', () => {
     process.env.VUE_APP_TARGET = 'ide';
     expect(SwiftDocCRenderRouter().onError.mock.calls.length).toBe(0);

@@ -101,18 +101,22 @@ export async function fetchDataForRouteEnter(to, from, next) {
       // Destructure the locale out of the route params, leaving the rest.
       const { locale, ...paramsWithoutLocale } = to.params ?? {};
       if (locale && locale !== defaultLocale && localeIsValid(locale)) {
-        const pathWithoutLocale = to.path.replace(/^\/[^/]+/, '');
-        try {
-          await fetchData(createDataPath(pathWithoutLocale), to.query);
-        } catch (checkError) {
-          // A redirect is followed by the non-localized route's own guard.
-          if (!(checkError instanceof RedirectError)) {
-            // Show the error page in the requested locale.
-            next(checkError?.status === 404 ? {
-              name: `${notFoundRouteName}-locale`,
-              params: { locale, pathMatch: decodeRoutePath(pathWithoutLocale.slice(1)) },
-            } : new FetchError(to));
-            return null;
+        // The default locale is only checked when the locale is the first
+        // segment of the path, which is what the localized 404 route expects.
+        if (to.path.startsWith(`/${locale}/`)) {
+          const pathWithoutLocale = to.path.slice(`/${locale}`.length);
+          try {
+            await fetchData(createDataPath(pathWithoutLocale), to.query);
+          } catch (checkError) {
+            // A redirect is followed by the non-localized route's own guard.
+            if (!(checkError instanceof RedirectError)) {
+              // Show the error page in the requested locale.
+              next(checkError?.status === 404 ? {
+                name: `${notFoundRouteName}-locale`,
+                params: { locale, pathMatch: decodeRoutePath(pathWithoutLocale.slice(1)) },
+              } : new FetchError(to));
+              return null;
+            }
           }
         }
         // Call `next` with the same route but without the locale param,

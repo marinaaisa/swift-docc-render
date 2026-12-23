@@ -300,6 +300,21 @@ describe('fetchDataForRouteEnter', () => {
     window.fetch.mockRestore();
   });
 
+  it('redirects to the default locale path without a check when the locale is not the first path segment', async () => {
+    window.fetch = jest.fn().mockImplementationOnce(() => notFoundFetchResponse);
+
+    const prefixedTo = {
+      name: 'technology-tutorials-locale-prefixed',
+      path: '/foo/zh-CN/tutorials/augmented-reality/tutorials',
+      params: { prefix: 'foo', locale: 'zh-CN' },
+    };
+    await fetchDataForRouteEnter(prefixedTo, from, next);
+    expect(window.fetch).toHaveBeenCalledTimes(1);
+    expect(next).toHaveBeenCalledWith({ ...prefixedTo, params: { prefix: 'foo' } });
+
+    window.fetch.mockRestore();
+  });
+
   it('routes to 404 page when a page with an unsupported locale param returns 404', async () => {
     window.fetch = jest.fn().mockImplementationOnce(() => notFoundFetchResponse);
 

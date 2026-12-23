@@ -50,11 +50,14 @@ export default function createRouterInstance(routerConfig = {}) {
     router.onError((error) => {
       const { route = { path: '/' } } = error;
       const locale = route.params?.locale;
-      const pathWithoutLocale = route.path.replace(/^\/[^/]+/, '');
-      // Keep the requested locale, so the error page renders in it.
-      router.replace(locale !== defaultLocale && localeIsValid(locale) ? {
+      const localePrefix = `/${locale}/`;
+      // Keep the requested locale, so the error page renders in it, when it's
+      // the first segment of the path, as the localized route expects.
+      const keepsLocale = locale !== defaultLocale && localeIsValid(locale)
+        && route.path.startsWith(localePrefix);
+      router.replace(keepsLocale ? {
         name: `${serverErrorRouteName}-locale`,
-        params: { locale, pathMatch: decodeRoutePath(pathWithoutLocale.slice(1)) },
+        params: { locale, pathMatch: decodeRoutePath(route.path.slice(localePrefix.length)) },
       } : {
         name: serverErrorRouteName,
         params: [decodeRoutePath(route.path)],
